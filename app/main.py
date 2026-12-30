@@ -1,6 +1,14 @@
-from fastapi import FastAPI
+from fastapi import Depends, FastAPI
 
-app = FastAPI()
+from app.db import Base, engine
+from app.models import Target, CheckResult
+
+
+def create_tables():
+    Base.metadata.create_all(engine)
+
+app = FastAPI(dependencies=[Depends(create_tables, scope="lifespan")])
+
 
 @app.get("/healthz")
 async def healthz():
